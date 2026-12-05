@@ -30,3 +30,5 @@ export async function syncFramePhotos(){
  }catch(e){return {status:'error',message:String(e&&e.message||e)}}finally{if(db)db.close();busy=false}
 }
 export function startFramePhotoSync(){syncFramePhotos();setInterval(()=>{if(!document.hidden&&navigator.onLine)syncFramePhotos()},10*60*1000)}
+
+export async function loginFrame(email,password){const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;return syncFramePhotos()}
