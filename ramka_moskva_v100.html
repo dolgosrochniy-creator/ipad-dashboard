@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="frame-build" content="2026-12-05-private-sync-v32">>>><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Рамка — Москва</title><style>
+<!doctype html><html lang="ru"><head><meta name="frame-build" content="2026-12-05-private-sync-v33">>>><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Рамка — Москва</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020813;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
 #day{display:block;position:fixed;inset:0;width:100%;height:100%;border:0;background:#091525}
 #night{display:none;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;color:#aebacc;background:linear-gradient(180deg,#152b42 0%,#182e44 35%,#172638 60%,#081321 100%)}
@@ -572,7 +572,7 @@ body.dashboardButtonsVisible #testModeButton{display:block!important;z-index:120
 const btn=document.getElementById('frameUpdateInfo');
 let status='Подключение к облаку…',sync,login;
 if(btn)btn.addEventListener('click',()=>{setTimeout(()=>{const m=document.getElementById('frameUpdateMessage');if(m)m.textContent+=' · '+status+(window.ramkaBackupStatus?' · '+window.ramkaBackupStatus:'')},0);if(status==='Требуется вход в облако'&&login){const email=prompt('Email для облака');if(!email)return;const password=prompt('Пароль фоторамки');if(!password)return;login(email,password).then(()=>sync()).catch(e=>alert('Вход не выполнен: '+e.message));}else if(sync)sync()});
-import('./remote_frame_sync.js?v=32').then(mod=>{
+import('./remote_frame_sync.js?v=33').then(mod=>{
 login=mod.loginFrame;
 let backupBusy=false;
 async function backupOnce(){
