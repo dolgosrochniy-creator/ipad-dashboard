@@ -42,8 +42,16 @@ export async function backupFramePhotos(){
  if(!row.blob||!row.blob.size)throw Error('Пустое фото '+row.id);
  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await row.blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
  const path='backup/'+hash+'.bin';
- const result=await client.storage.from('frame-photos').upload(path,row.blob,{contentType:'application/octet-stream',upsert:false});
- if(result.error&&!/already exists|duplicate/i.test(result.error.message))throw result.error;
+ window.ramkaBackupStatus='Архив: '+done+'/'+rows.length;
+ let lastError;
+ for(let attempt=0;attempt<3;attempt++){
+ try{const result=await client.storage.from('frame-photos').upload(path,await row.blob.arrayBuffer(),{contentType:'application/octet-stream',upsert:false});
+ if(!result.error||/already exists|duplicate/i.test(result.error.message)){lastError=null;break}
+ lastError=result.error;
+ }catch(e){lastError=e}
+ await new Promise(r=>setTimeout(r,1500*(attempt+1)));
+ }
+ if(lastError)throw Error('Фото '+(done+1)+'/'+rows.length+' ('+row.blob.size+' байт): '+lastError.message);
  manifest.push({path,name:row.name,type:row.blob.type,size:row.blob.size,added:row.added,originalSize:row.originalSize,remoteKey:row.remoteKey});
  done++;window.ramkaBackupStatus='Архив: '+done+'/'+rows.length;
  }
