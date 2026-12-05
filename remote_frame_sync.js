@@ -32,3 +32,26 @@ export async function syncFramePhotos(){
 export function startFramePhotoSync(){syncFramePhotos();setInterval(()=>{if(!document.hidden&&navigator.onLine)syncFramePhotos()},10*60*1000)}
 
 export async function loginFrame(email,password){const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;return syncFramePhotos()}
+
+export async function backupFramePhotos(){
+ const {data:{user},error}=await client.auth.getUser();if(error||!user)throw Error('Требуется вход в облако');
+ const db=await database();try{
+ const rows=await readAll(db);if(!rows.length)throw Error('Нет фотографий');
+ const manifest=[];let done=0;
+ for(const row of rows){
+ if(!row.blob||!row.blob.size)throw Error('Пустое фото '+row.id);
+ const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await row.blob.arrayBuffer())),b=>b.toString(16).padStart(2,'0')).join('');
+ const path='backup/'+hash+'.bin';
+ const result=await client.storage.from('frame-photos').upload(path,row.blob,{contentType:'application/octet-stream',upsert:false});
+ if(result.error&&!/already exists|duplicate/i.test(result.error.message))throw result.error;
+ manifest.push({path,name:row.name,type:row.blob.type,size:row.blob.size,added:row.added,originalSize:row.originalSize,remoteKey:row.remoteKey});
+ done++;window.ramkaBackupStatus='Архив: '+done+'/'+rows.length;
+ }
+ const name='backup/manifest-'+Date.now()+'.json';
+ const result=await client.storage.from('frame-photos').upload(name,new Blob([JSON.stringify({version:1,photos:manifest})],{type:'application/json'}),{contentType:'application/json',upsert:false});
+ if(result.error)throw result.error;
+ const check=await client.storage.from('frame-photos').download(name);if(check.error)throw check.error;
+ if(JSON.parse(await check.data.text()).photos.length!==rows.length)throw Error('Проверка архива не пройдена');
+ return rows.length;
+ }finally{db.close()}
+}
