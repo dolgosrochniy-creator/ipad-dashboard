@@ -56,7 +56,7 @@ export async function backupFramePhotos(){
  done++;window.ramkaBackupStatus='Архив: '+done+'/'+rows.length;
  }
  const name='backup/manifest-'+Date.now()+'.json';
- const result=await client.storage.from('frame-photos').upload(name,new Blob([JSON.stringify({version:1,photos:manifest})],{type:'application/json'}),{contentType:'application/json',upsert:false});
+ const result=await client.storage.from('frame-photos').upload(name,new TextEncoder().encode(JSON.stringify({version:1,photos:manifest})),{contentType:'application/json',upsert:false});
  if(result.error)throw result.error;
  const check=await client.storage.from('frame-photos').download(name);if(check.error)throw check.error;
  if(JSON.parse(await check.data.text()).photos.length!==rows.length)throw Error('Проверка архива не пройдена');
