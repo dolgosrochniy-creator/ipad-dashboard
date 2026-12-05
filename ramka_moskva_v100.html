@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta name="frame-build" content="2026-12-05-private-sync-v31">>>><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Рамка — Москва</title><style>
+<!doctype html><html lang="ru"><head><meta name="frame-build" content="2026-12-05-private-sync-v32">>>><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="apple-mobile-web-app-capable" content="yes"><title>Рамка — Москва</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#020813;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
 #day{display:block;position:fixed;inset:0;width:100%;height:100%;border:0;background:#091525}
 #night{display:none;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;color:#aebacc;background:linear-gradient(180deg,#152b42 0%,#182e44 35%,#172638 60%,#081321 100%)}
@@ -571,9 +571,17 @@ body.dashboardButtonsVisible #testModeButton{display:block!important;z-index:120
 </script><script type="module" id="frame-private-photo-sync">
 const btn=document.getElementById('frameUpdateInfo');
 let status='Подключение к облаку…',sync,login;
-if(btn)btn.addEventListener('click',()=>{setTimeout(()=>{const m=document.getElementById('frameUpdateMessage');if(m)m.textContent+=' · '+status},0);if(status==='Требуется вход в облако'&&login){const email=prompt('Email для облака');if(!email)return;const password=prompt('Пароль фоторамки');if(!password)return;login(email,password).then(()=>sync()).catch(e=>alert('Вход не выполнен: '+e.message));}else if(sync)sync()});
-import('./remote_frame_sync.js?v=31').then(mod=>{
+if(btn)btn.addEventListener('click',()=>{setTimeout(()=>{const m=document.getElementById('frameUpdateMessage');if(m)m.textContent+=' · '+status+(window.ramkaBackupStatus?' · '+window.ramkaBackupStatus:'')},0);if(status==='Требуется вход в облако'&&login){const email=prompt('Email для облака');if(!email)return;const password=prompt('Пароль фоторамки');if(!password)return;login(email,password).then(()=>sync()).catch(e=>alert('Вход не выполнен: '+e.message));}else if(sync)sync()});
+import('./remote_frame_sync.js?v=32').then(mod=>{
 login=mod.loginFrame;
+let backupBusy=false;
+async function backupOnce(){
+ if(backupBusy||localStorage.getItem('ramka_backup_v32_complete'))return;
+ backupBusy=true;
+ try{const n=await mod.backupFramePhotos();localStorage.setItem('ramka_backup_v32_complete',String(n));window.ramkaBackupStatus='Архив сохранён: '+n+' фото'}catch(e){window.ramkaBackupStatus='Архив: '+(e.message||e)}finally{backupBusy=false}
+}
+setTimeout(backupOnce,30000);setInterval(backupOnce,600000);
+if(localStorage.getItem('ramka_backup_v32_complete'))window.ramkaBackupStatus='Архив сохранён: '+localStorage.getItem('ramka_backup_v32_complete')+' фото';
 sync=async()=>{try{const r=await mod.syncFramePhotos();if(r.status==='busy')return;status=r.status==='ok'?'Облако: '+r.remoteCount+', добавлено: '+r.added:r.status==='login-required'?'Требуется вход в облако':'Ошибка: '+(r.message||r.status)}catch(e){status='Ошибка связи: '+e.message}};
 sync();setInterval(()=>{if(!document.hidden&&navigator.onLine)sync()},600000);
 }).catch(e=>{status='Ошибка загрузки синхронизации: '+e.message});
