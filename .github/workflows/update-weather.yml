@@ -16,8 +16,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Fetch Moscow and Beijing weather
@@ -29,5 +29,10 @@ jobs:
           git add weather_events.json weather_beijing.json
           if ! git diff --cached --quiet; then
             git commit -m "Update Moscow and Beijing weather"
-            git push
+            for attempt in 1 2 3 4 5; do
+              if git push; then exit 0; fi
+              sleep $((attempt * 3))
+              git pull --rebase origin main || { git rebase --abort || true; exit 1; }
+            done
+            exit 1
           fi
