@@ -1,6 +1,18 @@
 {
-  "updated": "2026-12-17T03:25:17.130841+00:00",
+  "updated": "2026-12-17T10:18:24.418361+00:00",
   "items": [
+    {
+      "title": "Telegraph пишет, что Британия проводит операции для дестабилизации ситуации в РФ - Интерфакс",
+      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9rZXhBSV9ISEJYVV9VQ3ZhVW5QZzNyM29vejZ3amctWTRvbExhNFdBUEYwZjRhdUM2b09VOG8xVzNiU0pYMkVuYXdiNFVkUdIBS0FVX3lxTE5GNml6Z0JLWlRXZW0zZWhKZXZZbnR2R0pqMlY3YlFLYUtLbncxXzljMmRpRmZwU3BiRlRZRF9oanF4eWprYjZmQTl5QQ?oc=5",
+      "source": "Интерфакс",
+      "category": "Россия"
+    },
+    {
+      "title": "Поговорили — уже хорошо. Комментарий Георгия Бовта - BFM.ru",
+      "url": "https://news.google.com/rss/articles/CBMiREFVX3lxTE9DNWRjdjktdHo1Z1J3R2ZnNmRVQW1xM2t1WXp5OHM4TnFsVHpSVmh5Szl4UkptakU2QnJqaGZiRW8wZHE5?oc=5",
+      "source": "BFM.ru",
+      "category": "Мир"
+    },
     {
       "title": "Европа готовит удар по россиянам - URA.RU",
       "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTFBnWXA3ZGJzbmFLeVhQZFZzR0x1MmhISHJVYXlaaEtFTVpETXBMZVFyVDZ6T2hJRjFZYlVGOUp3TWpuVVc0dUhj?oc=5",
@@ -8,45 +20,33 @@
       "category": "Россия"
     },
     {
-      "title": "Израильские военные открыли огонь по посту ООН в Сирии - URA.RU",
-      "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE44a3Y4b0NBdlF3TUZEY2VTeGNNcE9ja3c3am5GX1VvT2pRRmRXWENoQWlEQWhGMW1faUQ2bjVTQnJ3Z1pIMHQ4?oc=5",
-      "source": "URA.RU",
+      "title": "ЦАХАЛ ошибочно ударил по посту ООН в Сирии – погибли два миротворца - БИЗНЕС Online — Новости Казани",
+      "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTFBPMlB1cmkxT3U4c1pBWk11VlJ3TDFTWlZvalgydE1TSmtVTy1rZE5sRzZpOWgtZlNoWmFzcHVrUHFfQzdHbDBpaFU5aXNVSkJCUWZrddIBU0FVX3lxTE11S0ZpSTZtYnF0T29WQnRZQkprV045SDZoNHZNb1E1bE5xRmVsYzNhdmh5NEZVbDQ5bTVraHJGbUtDTHZUZG00bDdTb0QxZGFyMUdV?oc=5",
+      "source": "БИЗНЕС Online — Новости Казани",
       "category": "Мир"
     },
     {
-      "title": "Итоги масштабного обмена военнопленными между Россией и Украиной - Ведомости",
-      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxPVTZnQ2J5ajJ3aGFTcThBelY1dmRkSEtlUndPLVNBTFd4LVpja2JUbTdxQ01yMUF4RXp5R3BaNDNYbmdjdVl0ejVKWmQ3WVdlOE9KUXZCd2tyaVdMVTNBV0RaLWx1em9hTjRLV1VHbDBveW9MRmdjSGdub1J4dXhpUV8tNHRLbS1hbkNLQUNGMzU?oc=5",
-      "source": "Ведомости",
+      "title": "Поврежден дом, 5 человек пострадали из-за атаки БПЛА на Рязань 17 декабря - 62ИНФО",
+      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxOc1FrVnFSRFhEZDlVVlVZMHdybkNjSm9ha2VGbFUwenUzYkFUT0ltU0RvQ0VTT3VvY1J3dWZCQld4dUg3T2E1cUQxeHlFN0xadUVpbUpjM0lIZ3JCcFpqUWd2amprWFdvbFJzeWd5SzZoMVFIQXZoQWhITF9MbEVaR3hIWU5WVEhza25PN1lHVEJnMEstb2EycHQxcnBqY182SDUtbXhWOUxuLVRKeVZLbjM5ZjM4UXdmdFE?oc=5",
+      "source": "62ИНФО",
       "category": "Россия"
     },
     {
-      "title": "Трамп оценил разговор с Си Цзиньпином на ужине после саммита G20 - Lenta News",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQRGgzblk0R3VwcXpYV2RBTEFwVjNCNXlFVTI3TTk1RmVpTW9kajNlUnBpbWNicjFNTTJiWWVvenBhQTJNdnI2NXdnTkd0TDhvUUw3aFpqOGdUTTFNUTcwd3NiOWRmcDNNb0poU3dwUW44QkVsak1OY1NMR2hZMkgzTkQxV2tGSGYwYThiWHM2OHVhbDFIckpmeGJFU29qcWRUNFNVetIBqgFBVV95cUxON0dreXQ4NTVtYVZBTGZKMktFLWhtOEpwX3RaWDhsMlNRWV8tM0xNMi1DWV9ZRGtNSU5tYkM3bzRfcEdTTUdJeEs4S1NrMHQ3TTlyWXkxcGxDODdybGFrZVlhZG5HZXplNlVSVFp6VndXOFlfbVI2QzVDMEk3YnJuUk1lSXhIdkVNYTRFRE9teUNDdm1ldElHN0FUdjlpcU4zbk9sSFZVQjhHUQ?oc=5",
-      "source": "Lenta News",
+      "title": "Венгрия и Словакия уступили. ЕС согласовал новый этап переговоров с Украиной - ФОНТАНКА.ру",
+      "url": "https://news.google.com/rss/articles/CBMiV0FVX3lxTE83Q0JnZDd6aFdBWkpJTlNWcE54T2VGOGI4WGlpMWNrVWNrREZtYWZ3dnVHZE9mWWphNzhENVozeGwyMUdMajhPNFNmVDBoVmRGZ2FQUzBvaw?oc=5",
+      "source": "ФОНТАНКА.ру",
       "category": "Мир"
     },
     {
-      "title": "В США заявили, что нашли варианты компромисса, выгодного и России, и Украине - Клопс - новости Калининград",
-      "url": "https://news.google.com/rss/articles/CBMiugFBVV95cUxNU1R5YlBxOG5nZllhOVRfOVpDQ1REeDBLeE9mVE9BbFhzekE5UHp2R3RSOXhNeEplbDY0VDVCNm5aLVg2Ty1KNUhaSTVMNU5KejRXWDdGRUFqdC02VWNoUEo0WGJqZDJsUmZfUWdad3ctMmFuWFd1cnRuNjBjZS13LWtqX3g1SEt6VVZrcFFBWWs4Z3RBQmt5QTJzY2FvajEyUEpGMHpzOUNnTVdpNldFYlFiRHZ5aElpV0E?oc=5",
-      "source": "Клопс - новости Калининград",
+      "title": "В Верхней Салде отремонтируют дома рядом с местом взрыва газа - 66.ру",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPRUpIekdkR21ISlRiZzdvTjJUMnIxN3NUcFdIVlJPZ1Y5ajdveEl1eFZxUk9sSWlYbGNaY3BMZHZoMU9LaEtaOWt4Rk5sUk9qN3lsUFJJdDRISkFRZ1ZMRHd1TlJ4dGdQTGVCbDZBeVNKbFo4Z2RjMy14MDNYS3Y4Ry1YWXQxNWhGc3FzM2NpVE0zX3hsU0NSajhn?oc=5",
+      "source": "66.ру",
       "category": "Россия"
     },
     {
-      "title": "Бразилия не признала совместную декларацию по итогам саммита G20 - Ведомости",
-      "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQbHpjYl91N2lnNmFpS18tdmpacHNiajhxTUlGWk5wNTgzZTBtTUJreDUweXh5ZlpyTDB5VUVJdTlZMFlXNWZaV2RWa1RHV1RfaUh6c01pREM3Nk01R2RuUXY4cGFIZ3p2QkxOZUZDVzVNR2J0am0tb2JQRi1YWGV1LXhib19aQQ?oc=5",
-      "source": "Ведомости",
-      "category": "Мир"
-    },
-    {
-      "title": "Беседа Министра иностранных дел Российской Федерации С.В.Лаврова и корреспондента «Первого канала» М.В.Акинченко, Майами, 15 декабря 2026 года - Министерство иностранных дел Российской Федерации",
-      "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE15YVBQczQ3azBvaC1NQTEtYzNyWk5xODhvaFppb1pYQzQ4YVFINTBLUlI0OHpKSXFBOFQtTWtRWllsYkNJc3BRTnhQY3RhRURrd2ZUM0hyS2dXZw?oc=5",
-      "source": "Министерство иностранных дел Российской Федерации",
-      "category": "Россия"
-    },
-    {
-      "title": "В Европе сменили вставшую на защиту активов России главу ЦБ - URA.RU",
-      "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE8zWVJGaV8yWnZrWUFtdFpzQXJ6OUJ2TzhuQ2toUDlKSjBUdUwwQW9XUDlQemNNaUZ3U1ZuRVZNaUQ0MFk2czRN?oc=5",
-      "source": "URA.RU",
+      "title": "Евросоюз и Индия подписали соглашение после 19 лет переговоров - ВФокусе Mail",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxOczdXb2d1NlB4cF9xV0Y0QmVtMi1pWDE0UUgwREtoMW42WUdLNGJiSTlJNUY4NmZQZ28zZDRpZnBNTl9TQ1Y1RHowRjRUNFQ1MjE0WnhoUXc5MEpxLUxqbmhTdVBMSUdjQzloUnpaUFFER19pUUtzWWt1Q2RWd1dUaFo1NDNpVDU3VlR0SXhsbEkwa0NMM2JzeHBmOHhjWFRKUFhLZ2VQOA?oc=5",
+      "source": "ВФокусе Mail",
       "category": "Мир"
     }
   ]
