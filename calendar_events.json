@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T00:14:03.481912+00:00",
+  "updated": "2026-12-24T06:03:22.957216+00:00",
   "events": [
     {
       "title": "HU7985 PEK-SVO",
@@ -8,15 +8,39 @@
       "is_flight": true
     },
     {
-      "title": "HU7985 PEK-SVO",
-      "start": "2027-01-03T14:35:00+08:00",
-      "end": "2027-01-03T23:05:00+08:00",
-      "is_flight": true
+      "title": "Days off",
+      "start": "2026-12-28",
+      "end": "2027-01-07",
+      "is_flight": false
+    },
+    {
+      "title": "PEK–SVO",
+      "start": "2027-01-07",
+      "end": "2027-01-08",
+      "is_flight": false
+    },
+    {
+      "title": "SVO–PEK",
+      "start": "2027-01-09",
+      "end": "2027-01-10",
+      "is_flight": false
     },
     {
       "title": "Рыжий День рождения",
       "start": "2027-01-10",
       "end": "2027-01-11",
+      "is_flight": false
+    },
+    {
+      "title": "PEK–SVO",
+      "start": "2027-01-11",
+      "end": "2027-01-12",
+      "is_flight": false
+    },
+    {
+      "title": "SVO–PEK",
+      "start": "2027-01-13",
+      "end": "2027-01-14",
       "is_flight": false
     }
   ]
