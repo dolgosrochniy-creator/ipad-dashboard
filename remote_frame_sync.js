@@ -11,12 +11,11 @@ export async function syncFramePhotos(){
  if(busy)return {status:'busy'};busy=true;let db;
  try{
   const {data:{user},error:authError}=await client.auth.getUser();
-  if(authError||!user)return {status:'login-required'};
+  if(authError){if(authError.name==='AuthSessionMissingError'||authError.status===401)return {status:'login-required'};throw authError}if(!user)return {status:'login-required'};
   db=await database();
   const existing=await readAll(db);
   const known=new Set(existing.map(x=>x.remoteKey).filter(Boolean));
-  const {data,error}=await client.storage.from('frame-photos').list('',{limit:100,sortBy:{column:'created_at',order:'asc'}});
-  if(error)throw error;
+  const data=[];for(let offset=0;;offset+=100){const page=await client.storage.from('frame-photos').list('',{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(page.error)throw page.error;data.push(...(page.data||[]));if(!page.data||page.data.length<100)break;}
   let added=0,failed=0;
   for(const item of (data||[])){
    if(!item.name||item.name.startsWith('.')||known.has(item.name))continue;
