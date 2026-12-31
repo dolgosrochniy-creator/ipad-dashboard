@@ -16,15 +16,15 @@ function readAll(db){return new Promise((resolve,reject)=>{const req=db.transact
 function add(db,record){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).add(record);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
 let busy=false;
 export async function syncFramePhotos(){
- if(busy)return {status:'busy'};busy=true;let db;
+ if(busy)return {status:'busy'};busy=true;let db;let stage='Авторизация';
  try{
   const {data:{user},error:authError}=await client.auth.getUser();
   if(authError){if(authError.name==='AuthSessionMissingError'||authError.status===401)return {status:'login-required'};throw authError}if(!user)return {status:'login-required'};
-  db=await database();
+  stage='Локальная база';db=await database();
   const existing=await readAll(db);
   const known=new Set(existing.map(x=>x.remoteKey).filter(Boolean));
-  const data=[];for(let offset=0;;offset+=100){const page=await client.storage.from('frame-photos').list('',{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(page.error)throw page.error;data.push(...(page.data||[]));if(!page.data||page.data.length<100)break;}
-  let added=0,failed=0;
+  stage='Список фото в облаке';const data=[];for(let offset=0;;offset+=100){const page=await client.storage.from('frame-photos').list('',{limit:100,offset,sortBy:{column:'name',order:'asc'}});if(page.error)throw page.error;data.push(...(page.data||[]));if(!page.data||page.data.length<100)break;}
+  stage='Загрузка фото';let added=0,failed=0;
   for(const item of (data||[])){
    if(!item.name||item.name.startsWith('.')||known.has(item.name))continue;
    if(!/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(item.name))continue;
@@ -34,7 +34,7 @@ export async function syncFramePhotos(){
   }
   if(added&&typeof window.ramkaReloadPhotos==='function')window.ramkaReloadPhotos();
   return {status:'ok',added,failed,remoteCount:(data||[]).length,localCount:existing.length+added};
- }catch(e){return {status:'error',message:String(e&&e.message||e)}}finally{if(db)db.close();busy=false}
+ }catch(e){return {status:'error',message:stage+': '+String(e&&e.message||e)}}finally{if(db)db.close();busy=false}
 }
 export function startFramePhotoSync(){syncFramePhotos();setInterval(()=>{if(!document.hidden&&navigator.onLine)syncFramePhotos()},10*60*1000)}
 
