@@ -1,0 +1,56 @@
+name: Vendor frame Supabase library
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/vendor-frame-supabase.yml'
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch pinned browser bundle
+        run: |
+          npm pack @supabase/supabase-js@2.49.4 --ignore-scripts
+          mkdir -p vendor
+          tar -xOf supabase-supabase-js-2.49.4.tgz package/dist/umd/supabase.js > vendor/supabase-2.49.4.js
+          test -s vendor/supabase-2.49.4.js
+          node --check vendor/supabase-2.49.4.js
+          rm supabase-supabase-js-2.49.4.tgz
+      - name: Switch frame to local bundle
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path('remote_frame_sync.js')
+          s=p.read_text()
+          old="import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';"
+          new="""await new Promise((resolve,reject)=>{
+            if(window.supabase && window.supabase.createClient){resolve();return}
+            const script=document.createElement('script');
+            script.src=new URL('./vendor/supabase-2.49.4.js',import.meta.url).href;
+            script.onload=()=>window.supabase && window.supabase.createClient ? resolve() : reject(new Error('Local Supabase library unavailable'));
+            script.onerror=()=>reject(new Error('Local Supabase library load failed'));
+            document.head.appendChild(script);
+          });
+          const {createClient}=window.supabase;"""
+          if old not in s: raise SystemExit('Unexpected sync source')
+          p.write_text(s.replace(old,new,1))
+          p=Path('ramka_moskva_v100.html')
+          s=p.read_text()
+          assert 'remote_frame_sync.js?v=34' in s
+          p.write_text(s.replace('remote_frame_sync.js?v=34','remote_frame_sync.js?v=35').replace('2026-12-31-private-sync-v34','2026-12-31-private-sync-v35').replace('private-sync-v35">>>>','private-sync-v35">'))
+          PY
+          node --input-type=module --check < remote_frame_sync.js
+      - name: Publish local bundle and frame together
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vendor/supabase-2.49.4.js remote_frame_sync.js ramka_moskva_v100.html
+          git commit -m "Frame v35: self-host pinned Supabase browser bundle"
+          git pull --rebase
+          git push
