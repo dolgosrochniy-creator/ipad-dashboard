@@ -1,6 +1,14 @@
 // Private Supabase photo sync. No service-role key, no public bucket, no deletion.
 // Uses the owner's Supabase Auth session stored for this GitHub Pages origin.
-import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
+await new Promise((resolve,reject)=>{
+  if(window.supabase && window.supabase.createClient){resolve();return}
+  const script=document.createElement('script');
+  script.src=new URL('./vendor/supabase-2.49.4.js',import.meta.url).href;
+  script.onload=()=>window.supabase && window.supabase.createClient ? resolve() : reject(new Error('Local Supabase library unavailable'));
+  script.onerror=()=>reject(new Error('Local Supabase library load failed'));
+  document.head.appendChild(script);
+});
+const {createClient}=window.supabase;
 const client=createClient('https://huxnfwmxfrsvgxurgpkn.supabase.co','sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const DB_NAME='ramka_personal_photos', STORE='images';
 function database(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
