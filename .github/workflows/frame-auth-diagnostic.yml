@@ -1,0 +1,27 @@
+name: Frame Auth diagnostic
+on:
+  push:
+    paths:
+      - '.github/workflows/frame-auth-diagnostic.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe Auth and CORS
+        env:
+          BASE: https://huxnfwmxfrsvgxurgpkn.supabase.co
+          KEY: sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w
+          ORIGIN: https://dolgosrochniy-creator.github.io
+        run: |
+          set -eu
+          for endpoint in health settings user; do
+            echo "Auth endpoint: $endpoint"
+            curl -sS --max-time 20 -D - -o /dev/null -H "apikey: $KEY" -H "Origin: $ORIGIN" "$BASE/auth/v1/$endpoint"
+          done
+          for endpoint in user token; do
+            echo "CORS preflight: $endpoint"
+            curl -sS --max-time 20 -D - -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: apikey,authorization,content-type,x-client-info" "$BASE/auth/v1/$endpoint"
+          done
