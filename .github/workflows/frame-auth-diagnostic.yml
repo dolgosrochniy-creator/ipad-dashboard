@@ -27,3 +27,5 @@ jobs:
           done
           echo "Refresh token POST with deliberately invalid token"
           curl -sS --max-time 20 -D - -H "apikey: $KEY" -H "Origin: $ORIGIN" -H "Content-Type: application/json" -H "x-supabase-api-version: 2024-01-01" --data '{"refresh_token":"diagnostic-invalid-token"}' "$BASE/auth/v1/token?grant_type=refresh_token"
+          echo "Exact SDK preflight including API version"
+          curl -sS --max-time 20 -D - -o /dev/null -X OPTIONS -H "Origin: $ORIGIN" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: apikey,authorization,content-type,x-client-info,x-supabase-api-version" "$BASE/auth/v1/token?grant_type=refresh_token"
