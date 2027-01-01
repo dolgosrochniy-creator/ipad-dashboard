@@ -42,7 +42,7 @@ async function diagnosticFetch(input,init){
   });
  }catch(e){lastNetworkFailure=url.pathname+' — '+(e.message||e);throw e}
 }
-const client=createClient('https://huxnfwmxfrsvgxurgpkn.supabase.co','sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w',{global:{fetch:diagnosticFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const client=createClient('https://huxnfwmxfrsvgxurgpkn.supabase.co','sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w',{global:{fetch:diagnosticFetch},auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
 const DB_NAME='ramka_personal_photos', STORE='images';
 function database(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readAll(db){return new Promise((resolve,reject)=>{const req=db.transaction(STORE,'readonly').objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
@@ -51,7 +51,7 @@ let busy=false;
 export async function syncFramePhotos(){
  if(busy)return {status:'busy'};busy=true;let db;let stage='Авторизация';lastNetworkFailure='';
  try{
-  const {data:{user},error:authError}=await client.auth.getUser();
+  const {data:{user},error:authError}=await Promise.race([client.auth.getUser(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('Тайм-аут авторизации 45 секунд')),45000))]);
   if(authError){if(authError.name==='AuthSessionMissingError'||authError.status===401)return {status:'login-required'};throw authError}if(!user)return {status:'login-required'};
   stage='Локальная база';db=await database();
   const existing=await readAll(db);
