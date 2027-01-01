@@ -11,12 +11,36 @@ await new Promise((resolve,reject)=>{
 const {createClient}=window.supabase;
 // Record endpoint only, never credentials or query parameters.
 let lastNetworkFailure='';
+// Use XHR for Auth requests on legacy WebKit; preserve normal HTTP errors.
 async function diagnosticFetch(input,init){
  const url=new URL(typeof input==='string'?input:input.url||String(input));
- try{return await fetch(input,init)}catch(e){
- lastNetworkFailure=url.pathname+' — '+(e.message||e);
- throw e;
- }
+ try{
+  if(!url.pathname.startsWith('/auth/v1/'))return await fetch(input,init);
+  const req=new Request(input,init);
+  const body=/^(GET|HEAD)$/i.test(req.method)?null:await req.arrayBuffer();
+  return await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();
+   xhr.open(req.method,req.url,true);
+   xhr.responseType='arraybuffer';
+   xhr.timeout=30000;
+   req.headers.forEach((value,key)=>xhr.setRequestHeader(key,value));
+   xhr.onload=()=>{
+    try{
+     const headers=new Headers();
+     xhr.getAllResponseHeaders().trim().split(/\r?\n/).forEach(line=>{
+      const i=line.indexOf(':');if(i>0)headers.append(line.slice(0,i).trim(),line.slice(i+1).trim());
+     });
+     if(!xhr.status){reject(new Error('XHR network status 0'));return}
+     resolve(new Response([204,205,304].includes(xhr.status)?null:xhr.response,{status:xhr.status,statusText:xhr.statusText,headers}));
+    }catch(e){reject(e)}
+   };
+   xhr.onerror=()=>reject(new Error('XHR network error'));
+   xhr.ontimeout=()=>reject(new Error('XHR timeout'));
+   xhr.onabort=()=>reject(new Error('XHR aborted'));
+   if(req.signal){if(req.signal.aborted){reject(new Error('XHR aborted'));return}req.signal.addEventListener('abort',()=>xhr.abort(),{once:true})}
+   xhr.send(body);
+  });
+ }catch(e){lastNetworkFailure=url.pathname+' — '+(e.message||e);throw e}
 }
 const client=createClient('https://huxnfwmxfrsvgxurgpkn.supabase.co','sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w',{global:{fetch:diagnosticFetch},auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
 const DB_NAME='ramka_personal_photos', STORE='images';
