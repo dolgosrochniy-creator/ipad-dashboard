@@ -1,48 +1,33 @@
 // Private Supabase photo sync. No service-role key, no public bucket, no deletion.
 // Uses the owner's Supabase Auth session stored for this GitHub Pages origin.
-await new Promise((resolve,reject)=>{
-  if(window.supabase && window.supabase.createClient){resolve();return}
-  const script=document.createElement('script');
-  script.src=new URL('./vendor/supabase-2.49.4.js',import.meta.url).href;
-  script.onload=()=>window.supabase && window.supabase.createClient ? resolve() : reject(new Error('Local Supabase library unavailable'));
-  script.onerror=()=>reject(new Error('Local Supabase library load failed'));
-  document.head.appendChild(script);
-});
-const {createClient}=window.supabase;
-// Record endpoint only, never credentials or query parameters.
+const BASE='https://huxnfwmxfrsvgxurgpkn.supabase.co';
+const KEY='sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w';
+const SESSION='sb-huxnfwmxfrsvgxurgpkn-auth-token';
 let lastNetworkFailure='';
-// Use XHR for Auth requests on legacy WebKit; preserve normal HTTP errors.
-async function diagnosticFetch(input,init){
- const url=new URL(typeof input==='string'?input:input.url||String(input));
- try{
-  if(!url.pathname.startsWith('/auth/v1/'))return await fetch(input,init);
-  const req=new Request(input,init);
-  const body=/^(GET|HEAD)$/i.test(req.method)?null:await req.arrayBuffer();
-  return await new Promise((resolve,reject)=>{
-   const xhr=new XMLHttpRequest();
-   xhr.open(req.method,req.url,true);
-   xhr.responseType='arraybuffer';
-   xhr.timeout=30000;
-   req.headers.forEach((value,key)=>xhr.setRequestHeader(key,value));
-   xhr.onload=()=>{
-    try{
-     const headers=new Headers();
-     xhr.getAllResponseHeaders().trim().split(/\r?\n/).forEach(line=>{
-      const i=line.indexOf(':');if(i>0)headers.append(line.slice(0,i).trim(),line.slice(i+1).trim());
-     });
-     if(!xhr.status){reject(new Error('XHR network status 0'));return}
-     resolve(new Response([204,205,304].includes(xhr.status)?null:xhr.response,{status:xhr.status,statusText:xhr.statusText,headers}));
-    }catch(e){reject(e)}
-   };
-   xhr.onerror=()=>reject(new Error('XHR network error'));
-   xhr.ontimeout=()=>reject(new Error('XHR timeout'));
-   xhr.onabort=()=>reject(new Error('XHR aborted'));
-   if(req.signal){if(req.signal.aborted){reject(new Error('XHR aborted'));return}req.signal.addEventListener('abort',()=>xhr.abort(),{once:true})}
-   xhr.send(body);
-  });
- }catch(e){lastNetworkFailure=url.pathname+' — '+(e.message||e);throw e}
+async function request(path,method='GET',body=null,token=null,type='application/json',blob=false,extra={}){
+ return new Promise((resolve,reject)=>{
+  const x=new XMLHttpRequest();x.open(method,BASE+path,true);x.timeout=30000;
+  x.responseType=blob?'blob':'text';x.setRequestHeader('apikey',KEY);
+  if(token)x.setRequestHeader('Authorization','Bearer '+token);
+  if(body!==null)x.setRequestHeader('Content-Type',type);
+  Object.keys(extra).forEach(k=>x.setRequestHeader(k,extra[k]));
+  x.onload=()=>{if(x.status>=200&&x.status<300){try{resolve(blob?x.response:JSON.parse(x.responseText||'null'))}catch(e){reject(e)}}else{let msg='HTTP '+x.status;try{const j=JSON.parse(x.responseText);msg+=' '+(j.message||j.msg||j.error_description||'')}catch(e){}const err=new Error(msg);err.status=x.status;reject(err)}};
+  const fail=()=>{lastNetworkFailure=path.split('?')[0];reject(new Error('Сетевая ошибка или тайм-аут'))};x.onerror=fail;x.ontimeout=fail;x.onabort=fail;
+  x.send(body);
+ });
 }
-const client=createClient('https://huxnfwmxfrsvgxurgpkn.supabase.co','sb_publishable_iCh1OvLTSrTzp1xbj7jSUg_2-lSut_w',{global:{fetch:diagnosticFetch},auth:{persistSession:true,autoRefreshToken:false,detectSessionInUrl:false}});
+let sessionPromise=null;
+async function session(){
+ if(sessionPromise)return sessionPromise;
+ sessionPromise=(async()=>{let s;try{s=JSON.parse(localStorage.getItem(SESSION)||'null')}catch(e){}
+ if(!s||!s.refresh_token)return null;
+ if(s.access_token&&s.expires_at>Date.now()/1000+90)return s;
+ try{const n=await request('/auth/v1/token?grant_type=refresh_token','POST',JSON.stringify({refresh_token:s.refresh_token}));if(!n.access_token||!n.refresh_token)throw Error('Неполный ответ авторизации');n.expires_at=n.expires_at||Math.floor(Date.now()/1000)+n.expires_in;localStorage.setItem(SESSION,JSON.stringify(n));return n}
+ catch(e){if(e.status===400||e.status===401)return null;throw e}
+ })();try{return await sessionPromise}finally{sessionPromise=null}
+}
+function objectPath(name){return '/storage/v1/object/frame-photos/'+name.split('/').map(encodeURIComponent).join('/')}
+const client={auth:{async getUser(){try{const s=await session();return {data:{user:s?{id:s.user&&s.user.id}:null},error:null}}catch(error){return {data:{user:null},error}}},async signInWithPassword({email,password}){try{const n=await request('/auth/v1/token?grant_type=password','POST',JSON.stringify({email,password}));if(!n.access_token||!n.refresh_token)throw Error('Неполный ответ авторизации');n.expires_at=n.expires_at||Math.floor(Date.now()/1000)+n.expires_in;localStorage.setItem(SESSION,JSON.stringify(n));return {error:null}}catch(error){return {error}}}},storage:{from(){return {async list(prefix,options){try{const s=await session();if(!s)throw Error('Требуется вход в облако');return {data:await request('/storage/v1/object/list/frame-photos','POST',JSON.stringify({...options,prefix}),s.access_token),error:null}}catch(error){return {error}}},async download(name){try{const s=await session();if(!s)throw Error('Требуется вход в облако');return {data:await request('/storage/v1/object/authenticated/frame-photos/'+name.split('/').map(encodeURIComponent).join('/'),'GET',null,s.access_token,'application/json',true),error:null}}catch(error){return {error}}},async upload(name,body,options){try{const s=await session();if(!s)throw Error('Требуется вход в облако');return {data:await request(objectPath(name),'POST',body,s.access_token,options.contentType,false,{'x-upsert':'false'}),error:null}}catch(error){return {error}}}}}}};
 const DB_NAME='ramka_personal_photos', STORE='images';
 function database(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:'id',autoIncrement:true})};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
 function readAll(db){return new Promise((resolve,reject)=>{const req=db.transaction(STORE,'readonly').objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error)})}
